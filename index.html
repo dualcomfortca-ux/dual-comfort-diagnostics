@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="DC Field Diagnostics" />
-  <title>Dual Comfort Heating & Cooling - Field Diagnostics</title>
+  <title>Dual Comfort Heating & Cooling - Field Diagnostics v3</title>
   <style>
     :root {
       --primary: #1b365d;
@@ -29,7 +29,7 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      width: 38px; height: 38px; border-radius: 50%; background: white;
+      width: 40px; height: 40px; border-radius: 50%; background: white;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       font-weight: 900; font-size: 8.5px; line-height: 1; border: 2px solid var(--accent);
     }
@@ -50,7 +50,7 @@
     .step-chip.active { background: var(--primary); color: white; }
     .step-chip.done { background: #dcfce7; color: #166534; }
 
-    .container { max-width: 900px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 920px; margin: 16px auto; padding: 0 14px; }
     .page { display: none; }
     .page.active { display: block; }
 
@@ -59,7 +59,7 @@
       margin-bottom: 16px; border: 1px solid var(--border);
     }
     .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
-    .card h3 { margin: 16px 0 8px; font-size: 13px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.3px; }
+    .card h3 { margin: 16px 0 8px; font-size: 12.5px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px; border-left: 3px solid var(--accent); padding-left: 8px; }
 
     .cat-title { font-size: 12px; font-weight: 800; color: var(--primary); margin: 12px 0 8px; text-transform: uppercase; letter-spacing: 0.4px; }
     .equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -69,15 +69,16 @@
     }
     .equip-tile.selected { border-color: var(--accent); background: #fff1f2; color: var(--accent); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .range-hint { font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .range-hint { font-size: 11px; font-weight: 700; margin-top: 2px; min-height: 14px; }
     input, select, textarea {
       padding: 10px; border: 1px solid var(--border); border-radius: 8px;
       font-size: 15px; background: #f8fafc; color: var(--text); width: 100%;
     }
+    input[readonly] { background: #eef2f6; font-weight: 700; color: var(--primary); }
 
     .clock-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .clock-display { font-size: 24px; font-weight: 800; text-align: center; color: var(--primary); margin: 6px 0; font-variant-numeric: tabular-nums; }
@@ -87,8 +88,8 @@
       padding: 14px; margin-top: 14px;
     }
     .snapshot-box {
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
-      padding: 10px; margin-top: 10px; font-size: 12px;
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 10px; margin-top: 8px; font-size: 12px;
     }
 
     .btn {
@@ -107,12 +108,39 @@
       display: flex; justify-content: space-between; gap: 10px; z-index: 100;
     }
 
+    /* measureQuick-Style Report Elements */
     .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-bad { background: #fee2e2; color: #991b1b; }
     .badge-na { background: #e2e8f0; color: #475569; }
 
-    table.report-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+    .vitals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .vital-card {
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fff;
+    }
+    .vital-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .vital-val { font-size: 18px; font-weight: 800; margin: 4px 0 8px; color: var(--primary); }
+    .vital-bar-wrap { position: relative; padding-top: 8px; }
+    .vital-bar { height: 10px; border-radius: 5px; display: flex; overflow: hidden; background: #e2e8f0; }
+    .seg-low { width: 25%; background: #fde047; }
+    .seg-ok { width: 50%; background: #22c55e; }
+    .seg-high { width: 25%; background: #ef4444; }
+    .vital-pin {
+      position: absolute; top: 0; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent;
+      border-top: 8px solid #0f172a;
+    }
+    .vital-scale { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+    .subsys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .subsys-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 12.5px; font-weight: 600;
+    }
+    .dot-ok { color: var(--success); font-weight: 900; }
+    .dot-bad { color: var(--danger); font-weight: 900; }
+
+    table.report-table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; font-size: 12.5px; }
     table.report-table th, table.report-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
     table.report-table th { background: #f1f5f9; color: var(--primary); }
     .spec-ref { color: var(--muted); font-family: monospace; font-size: 11.5px; }
@@ -133,7 +161,7 @@
   <div class="brand">
     <div class="brand-logo"><span>DUAL</span><span>COMFORT</span></div>
     <div>
-      <h1>DUAL COMFORT HEATING & COOLING</h1>
+      <h1>DUAL COMFORT HEATING &amp; COOLING</h1>
       <p id="header-subtitle">Step 1 of 4 • Appliance Selection</p>
     </div>
   </div>
@@ -144,7 +172,7 @@
   <div class="step-chip active" id="chip-1" onclick="goToPage(1)">1. Appliance</div>
   <div class="step-chip" id="chip-2" onclick="goToPage(2)">2. Specifications</div>
   <div class="step-chip" id="chip-3" onclick="goToPage(3)">3. Tests</div>
-  <div class="step-chip" id="chip-4" onclick="goToPage(4)">4. Notes & PDF</div>
+  <div class="step-chip" id="chip-4" onclick="goToPage(4)">4. Report PDF</div>
 </div>
 
 <div class="container">
@@ -152,7 +180,7 @@
   <!-- ==================== PAGE 1: APPLIANCE SELECTION ==================== -->
   <div class="page active" id="page-1">
     <div class="card">
-      <h2>1. Select Appliance Category & Type</h2>
+      <h2>1. Select Appliance Category &amp; Type</h2>
 
       <div class="cat-title">Heating Category</div>
       <div class="equip-grid">
@@ -171,24 +199,12 @@
         <div class="equip-tile" data-cat="Cooling" data-type="Central AC / Heat Pump" data-mode="heatpump" onclick="selectAppliance(this)">Central AC / Heat Pump</div>
       </div>
 
-      <h3>Customer & Service Information</h3>
+      <h3>Customer &amp; Service Information</h3>
       <div class="grid">
-        <div class="field">
-          <label>Customer Name</label>
-          <input type="text" id="custName" />
-        </div>
-        <div class="field">
-          <label>Service Address</label>
-          <input type="text" id="custAddress" />
-        </div>
-        <div class="field">
-          <label>Service Date</label>
-          <input type="date" id="serviceDate" />
-        </div>
-        <div class="field">
-          <label>Technician</label>
-          <input type="text" id="techName" />
-        </div>
+        <div class="field"><label>Customer Name</label><input type="text" id="custName" /></div>
+        <div class="field"><label>Service Address</label><input type="text" id="custAddress" /></div>
+        <div class="field"><label>Service Date</label><input type="date" id="serviceDate" /></div>
+        <div class="field"><label>Technician</label><input type="text" id="techName" /></div>
       </div>
     </div>
   </div>
@@ -198,21 +214,11 @@
     <div class="card">
       <h2>2. Technical Specifications (<span id="spec-title-type">Gas Furnace</span>)</h2>
 
-      <!-- Common to ALL appliances -->
       <h3>General Nameplate Data</h3>
       <div class="grid">
-        <div class="field">
-          <label>Brand</label>
-          <input type="text" id="specBrand" />
-        </div>
-        <div class="field">
-          <label>Model</label>
-          <input type="text" id="specModel" />
-        </div>
-        <div class="field">
-          <label>Serial Number</label>
-          <input type="text" id="specSerial" />
-        </div>
+        <div class="field"><label>Brand</label><input type="text" id="specBrand" /></div>
+        <div class="field"><label>Model</label><input type="text" id="specModel" /></div>
+        <div class="field"><label>Serial Number</label><input type="text" id="specSerial" /></div>
         <div class="field">
           <label>Fuel Type</label>
           <select id="specFuel" onchange="recalculateAll()">
@@ -222,15 +228,13 @@
             <option value="N/A">N/A</option>
           </select>
         </div>
-        <div class="field">
-          <label>Efficiency (%)</label>
-          <input type="number" step="0.1" id="specEff" />
-        </div>
+        <div class="field"><label>Rated Efficiency (AFUE / SEER / %)</label><input type="number" step="0.1" id="specEff" oninput="recalculateAll()" /></div>
+        <div class="field"><label>Manufacture Year</label><input type="number" id="specYear" /></div>
       </div>
 
       <!-- GAS FURNACE SPECS -->
       <div id="specs-furnace">
-        <h3>Furnace Staging & Firing Rate</h3>
+        <h3>Furnace Staging &amp; Firing Rate</h3>
         <div class="grid">
           <div class="field">
             <label>Furnace Staging</label>
@@ -240,45 +244,17 @@
               <option value="modulating">Modulating</option>
             </select>
           </div>
-          <!-- Single Stage -->
-          <div class="field f-single">
-            <label>Rated BTU/h</label>
-            <input type="number" id="specSingleBtu" oninput="recalculateAll()" />
-          </div>
-          <div class="field f-single">
-            <label>Pressure Switch Spec (inWC)</label>
-            <input type="number" step="0.01" id="specSinglePS" />
-          </div>
-          <!-- 2-Stage -->
-          <div class="field f-two" style="display:none;">
-            <label>Low Stage BTU/h</label>
-            <input type="number" id="specLowBtu" oninput="recalculateAll()" />
-          </div>
-          <div class="field f-two" style="display:none;">
-            <label>High Stage BTU/h</label>
-            <input type="number" id="specHighBtu" oninput="recalculateAll()" />
-          </div>
-          <div class="field f-two" style="display:none;">
-            <label>Low Stage Pressure Switch (inWC)</label>
-            <input type="number" step="0.01" id="specLowPS" />
-          </div>
-          <div class="field f-two" style="display:none;">
-            <label>High Stage Pressure Switch (inWC)</label>
-            <input type="number" step="0.01" id="specHighPS" />
-          </div>
-          <!-- Modulating -->
-          <div class="field f-mod" style="display:none;">
-            <label>Min BTU/h (Modulating)</label>
-            <input type="number" id="specModMinBtu" oninput="recalculateAll()" />
-          </div>
-          <div class="field f-mod" style="display:none;">
-            <label>Max BTU/h (Modulating)</label>
-            <input type="number" id="specModMaxBtu" oninput="recalculateAll()" />
-          </div>
-          <div class="field f-mod" style="display:none;">
-            <label>Pressure Switch Spec (inWC)</label>
-            <input type="number" step="0.01" id="specModPS" />
-          </div>
+          <div class="field f-single"><label>Rated BTU/h</label><input type="number" id="specSingleBtu" oninput="recalculateAll()" /></div>
+          <div class="field f-single"><label>Pressure Switch Spec (inWC)</label><input type="number" step="0.01" id="specSinglePS" /></div>
+
+          <div class="field f-two" style="display:none;"><label>Low Stage BTU/h</label><input type="number" id="specLowBtu" oninput="recalculateAll()" /></div>
+          <div class="field f-two" style="display:none;"><label>High Stage BTU/h</label><input type="number" id="specHighBtu" oninput="recalculateAll()" /></div>
+          <div class="field f-two" style="display:none;"><label>Low Stage Pressure Switch (inWC)</label><input type="number" step="0.01" id="specLowPS" /></div>
+          <div class="field f-two" style="display:none;"><label>High Stage Pressure Switch (inWC)</label><input type="number" step="0.01" id="specHighPS" /></div>
+
+          <div class="field f-mod" style="display:none;"><label>Min BTU/h (Modulating)</label><input type="number" id="specModMinBtu" oninput="recalculateAll()" /></div>
+          <div class="field f-mod" style="display:none;"><label>Max BTU/h (Modulating)</label><input type="number" id="specModMaxBtu" oninput="recalculateAll()" /></div>
+          <div class="field f-mod" style="display:none;"><label>Pressure Switch Spec (inWC)</label><input type="number" step="0.01" id="specModPS" /></div>
         </div>
 
         <h3>Gas Pressure Limits</h3>
@@ -292,7 +268,7 @@
         <h3>Electrical Specifications</h3>
         <div class="grid">
           <div class="field">
-            <label>Motor Type</label>
+            <label>Blower Motor Type</label>
             <select id="specMotorType">
               <option value="ECM">ECM</option>
               <option value="PSC">PSC</option>
@@ -301,12 +277,16 @@
             </select>
           </div>
           <div class="field"><label>Supply Voltage (VAC)</label><input type="number" step="0.1" id="specVAC" /></div>
+          <div class="field"><label>Blower Rated FLA (Amps)</label><input type="number" step="0.1" id="specBlowerFLA" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Inducer Rated FLA (Amps)</label><input type="number" step="0.1" id="specInducerFLA" oninput="recalculateAll()" /></div>
         </div>
 
         <h3>Air Specifications</h3>
         <div class="grid">
           <div class="field"><label>Max TESP (inWC)</label><input type="number" step="0.01" id="specMaxTESP" oninput="recalculateAll()" /></div>
-          <div class="field"><label>Max Temp Rise (°F)</label><input type="number" step="0.1" id="specMaxRise" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Temp Rise Min (°F)</label><input type="number" step="0.1" id="specMinRise" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Temp Rise Max (°F)</label><input type="number" step="0.1" id="specMaxRise" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Rated Airflow (SCFM)</label><input type="number" id="specAirflow" /></div>
           <div class="field"><label>Filter Dimensions</label><input type="text" id="specFilterDim" /></div>
         </div>
       </div>
@@ -325,6 +305,7 @@
               <option value="Central AC">Central AC</option>
             </select>
           </div>
+          <div class="field"><label>Rated Capacity (BTU/h)</label><input type="number" id="specHpBtu" oninput="recalculateAll()" /></div>
           <div class="field"><label>Refrigerant Type</label><input type="text" id="specRefrigerant" /></div>
           <div class="field"><label>Rated Superheat (°F)</label><input type="number" step="0.1" id="specRatedSH" oninput="recalculateAll()" /></div>
           <div class="field"><label>Rated Subcooling (°F)</label><input type="number" step="0.1" id="specRatedSC" oninput="recalculateAll()" /></div>
@@ -335,6 +316,7 @@
         <div class="grid">
           <div class="field"><label>Max TESP (inWC)</label><input type="number" step="0.01" id="specHpMaxTESP" oninput="recalculateAll()" /></div>
           <div class="field"><label>Rated Temp Split / Rise (°F)</label><input type="number" step="0.1" id="specHpDeltaT" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Rated Airflow (SCFM)</label><input type="number" id="specHpAirflow" /></div>
           <div class="field"><label>Filter Dimensions</label><input type="text" id="specHpFilterDim" /></div>
         </div>
 
@@ -350,6 +332,8 @@
             </select>
           </div>
           <div class="field"><label>Voltage (VAC)</label><input type="number" step="0.1" id="specHpVAC" /></div>
+          <div class="field"><label>Indoor Blower FLA (Amps)</label><input type="number" step="0.1" id="specHpBlowerFLA" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Outdoor Unit RLA/FLA (Amps)</label><input type="number" step="0.1" id="specHpCompFLA" oninput="recalculateAll()" /></div>
         </div>
       </div>
 
@@ -364,7 +348,13 @@
           <div class="field"><label>Gas Inlet Max (inWC)</label><input type="number" step="0.01" id="specHydInletMax" oninput="recalculateAll()" /></div>
           <div class="field"><label>Manifold Min (inWC)</label><input type="number" step="0.01" id="specHydManMin" oninput="recalculateAll()" /></div>
           <div class="field"><label>Manifold Max (inWC)</label><input type="number" step="0.01" id="specHydManMax" oninput="recalculateAll()" /></div>
-          <div class="field"><label>Voltage (VAC)</label><input type="number" step="0.1" id="specHydVAC" /></div>
+          <div class="field"><label>Pressure Switch Min (inWC)</label><input type="number" step="0.01" id="specHydPS" oninput="recalculateAll()" /></div>
+        </div>
+        <h3>Electrical &amp; Pump/Inducer Specs</h3>
+        <div class="grid">
+          <div class="field"><label>Supply Voltage (VAC)</label><input type="number" step="0.1" id="specHydVAC" /></div>
+          <div class="field"><label>Inducer / Blower FLA (Amps)</label><input type="number" step="0.1" id="specHydInducerFLA" /></div>
+          <div class="field"><label>Circulator Pump FLA (Amps)</label><input type="number" step="0.1" id="specHydPumpFLA" /></div>
         </div>
       </div>
 
@@ -385,18 +375,18 @@
     </div>
   </div>
 
-  <!-- ==================== PAGE 3: TESTS & ACCEPTANCE RANGES ==================== -->
+  <!-- ==================== PAGE 3: TESTS & MEASUREMENTS ==================== -->
   <div class="page" id="page-3">
 
     <!-- GAS / HYDRONIC / TANK TESTS -->
     <div id="tests-gas-block">
-      <!-- TEST 1: SINGLE OR HIGH/MAX -->
+      <!-- TEST 1 -->
       <div class="card">
-        <h2 id="test-1-title">3A. Clock Meter & Firing Test (Single Stage)</h2>
+        <h2 id="test-1-title">3A. Clock Meter &amp; Firing Test (Single Stage)</h2>
 
         <div class="clock-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="font-size:12px; color:var(--primary);">Gas Meter Clocking (Canada Standard: 2 Revolutions of 0.05 m³ Dial)</strong>
+            <strong style="font-size:12px; color:var(--primary);">Gas Meter Clocking (Default: 2 Revolutions of 0.05 m³ Dial)</strong>
             <div style="display:flex; gap:6px;">
               <select id="t1DialSize" style="width:auto; padding:5px; font-size:12px;" onchange="recalculateAll()">
                 <option value="0.05" selected>0.05 m³ Dial</option>
@@ -416,78 +406,29 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="resetTimer('t1')">Reset</button>
           </div>
           <div class="grid">
-            <div class="field">
-              <label>Elapsed Seconds</label>
-              <input type="number" step="0.1" id="t1Sec" oninput="recalculateAll()" />
-            </div>
-            <div class="field">
-              <label>Calculated Input (BTU/h)</label>
-              <input type="text" id="t1CalcBtu" readonly />
-              <div class="range-hint" id="hint-t1-btu"></div>
-            </div>
-            <div class="field">
-              <label>Calculated Input (m³/h)</label>
-              <input type="text" id="t1CalcM3h" readonly />
-            </div>
+            <div class="field"><label>Elapsed Seconds</label><input type="number" step="0.1" id="t1Sec" oninput="recalculateAll()" /></div>
+            <div class="field"><label>Calculated Input (BTU/h)</label><input type="text" id="t1CalcBtu" readonly /><div class="range-hint" id="hint-t1-btu"></div></div>
+            <div class="field"><label>Calculated Input (m³/h)</label><input type="text" id="t1CalcM3h" readonly /></div>
           </div>
         </div>
 
+        <h3>Gas Pressures &amp; Combustion Analysis</h3>
         <div class="grid">
-          <div class="field">
-            <label>Gas Inlet Pressure (inWC)</label>
-            <input type="number" step="0.01" id="t1Inlet" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t1-inlet"></div>
-          </div>
-          <div class="field">
-            <label>Manifold Pressure (inWC)</label>
-            <input type="number" step="0.01" id="t1Man" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t1-man"></div>
-          </div>
-          <div class="field">
-            <label>Pressure Switch / Static (inWC)</label>
-            <input type="number" step="0.01" id="t1PS" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t1-ps"></div>
-          </div>
-          <div class="field">
-            <label>Inlet / Return Temp (°F)</label>
-            <input type="number" step="0.1" id="t1InTemp" oninput="recalculateAll()" />
-          </div>
-          <div class="field">
-            <label>Outlet / Supply Temp (°F)</label>
-            <input type="number" step="0.1" id="t1OutTemp" oninput="recalculateAll()" />
-          </div>
-          <div class="field">
-            <label>Temp Rise / Delta-T (°F)</label>
-            <input type="text" id="t1DeltaT" readonly />
-            <div class="range-hint" id="hint-t1-dt"></div>
-          </div>
-          <div class="field">
-            <label>O₂ (%)</label>
-            <input type="number" step="0.1" id="t1O2" />
-          </div>
-          <div class="field">
-            <label>CO Raw (ppm)</label>
-            <input type="number" id="t1CO" />
-          </div>
-          <div class="field">
-            <label>CO Air-Free (ppm)</label>
-            <input type="number" id="t1COaf" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t1-coaf"></div>
-          </div>
-          <div class="field">
-            <label>Flue / Stack Temp (°F)</label>
-            <input type="number" step="0.1" id="t1Stack" />
-          </div>
-          <div class="field">
-            <label>Combustion Efficiency (%)</label>
-            <input type="number" step="0.1" id="t1Eff" />
-          </div>
+          <div class="field"><label>Gas Inlet Pressure (inWC)</label><input type="number" step="0.01" id="t1Inlet" oninput="recalculateAll()" /><div class="range-hint" id="hint-t1-inlet"></div></div>
+          <div class="field"><label>Manifold Pressure (inWC)</label><input type="number" step="0.01" id="t1Man" oninput="recalculateAll()" /><div class="range-hint" id="hint-t1-man"></div></div>
+          <div class="field"><label>Pressure Switch (inWC)</label><input type="number" step="0.01" id="t1PS" oninput="recalculateAll()" /><div class="range-hint" id="hint-t1-ps"></div></div>
+          <div class="field"><label>Ambient CO (ppm)</label><input type="number" id="t1AmbCO" /></div>
+          <div class="field"><label>O₂ (%)</label><input type="number" step="0.1" id="t1O2" /></div>
+          <div class="field"><label>CO Raw (ppm)</label><input type="number" id="t1CO" /></div>
+          <div class="field"><label>CO Air-Free (ppm)</label><input type="number" id="t1COaf" oninput="recalculateAll()" /><div class="range-hint" id="hint-t1-coaf"></div></div>
+          <div class="field"><label>Flue / Stack Temp (°F)</label><input type="number" step="0.1" id="t1Stack" /></div>
+          <div class="field"><label>Combustion Efficiency (%)</label><input type="number" step="0.1" id="t1Eff" oninput="recalculateAll()" /></div>
         </div>
       </div>
 
-      <!-- TEST 2: LOW FIRE / STAGE 1 (Enabled for 2-Stage, Modulating, or Hydronic/Tank) -->
+      <!-- TEST 2: LOW FIRE / STAGE 1 -->
       <div class="card" id="card-test-2">
-        <h2 id="test-2-title">3B. Clock Meter & Firing Test (Low / Min Fire)</h2>
+        <h2 id="test-2-title">3B. Clock Meter &amp; Firing Test (Low / Min Fire)</h2>
 
         <div class="clock-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -511,68 +452,76 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="resetTimer('t2')">Reset</button>
           </div>
           <div class="grid">
-            <div class="field">
-              <label>Elapsed Seconds</label>
-              <input type="number" step="0.1" id="t2Sec" oninput="recalculateAll()" />
-            </div>
-            <div class="field">
-              <label>Calculated Input (BTU/h)</label>
-              <input type="text" id="t2CalcBtu" readonly />
-              <div class="range-hint" id="hint-t2-btu"></div>
-            </div>
-            <div class="field">
-              <label>Calculated Input (m³/h)</label>
-              <input type="text" id="t2CalcM3h" readonly />
-            </div>
+            <div class="field"><label>Elapsed Seconds</label><input type="number" step="0.1" id="t2Sec" oninput="recalculateAll()" /></div>
+            <div class="field"><label>Calculated Input (BTU/h)</label><input type="text" id="t2CalcBtu" readonly /><div class="range-hint" id="hint-t2-btu"></div></div>
+            <div class="field"><label>Calculated Input (m³/h)</label><input type="text" id="t2CalcM3h" readonly /></div>
           </div>
         </div>
 
         <div class="grid">
-          <div class="field">
-            <label>Gas Inlet Pressure (inWC)</label>
-            <input type="number" step="0.01" id="t2Inlet" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t2-inlet"></div>
-          </div>
-          <div class="field">
-            <label>Manifold Pressure (inWC)</label>
-            <input type="number" step="0.01" id="t2Man" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t2-man"></div>
-          </div>
-          <div class="field">
-            <label>Pressure Switch / Static (inWC)</label>
-            <input type="number" step="0.01" id="t2PS" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t2-ps"></div>
-          </div>
+          <div class="field"><label>Gas Inlet Pressure (inWC)</label><input type="number" step="0.01" id="t2Inlet" oninput="recalculateAll()" /><div class="range-hint" id="hint-t2-inlet"></div></div>
+          <div class="field"><label>Manifold Pressure (inWC)</label><input type="number" step="0.01" id="t2Man" oninput="recalculateAll()" /><div class="range-hint" id="hint-t2-man"></div></div>
+          <div class="field"><label>Pressure Switch (inWC)</label><input type="number" step="0.01" id="t2PS" oninput="recalculateAll()" /><div class="range-hint" id="hint-t2-ps"></div></div>
           <div class="field"><label>O₂ (%)</label><input type="number" step="0.1" id="t2O2" /></div>
           <div class="field"><label>CO Raw (ppm)</label><input type="number" id="t2CO" /></div>
-          <div class="field">
-            <label>CO Air-Free (ppm)</label>
-            <input type="number" id="t2COaf" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-t2-coaf"></div>
-          </div>
+          <div class="field"><label>CO Air-Free (ppm)</label><input type="number" id="t2COaf" oninput="recalculateAll()" /><div class="range-hint" id="hint-t2-coaf"></div></div>
           <div class="field"><label>Flue / Stack Temp (°F)</label><input type="number" step="0.1" id="t2Stack" /></div>
           <div class="field"><label>Combustion Efficiency (%)</label><input type="number" step="0.1" id="t2Eff" /></div>
         </div>
       </div>
 
+      <!-- AIRSIDE MEASUREMENTS FOR FURNACE -->
+      <div class="card" id="airside-furnace-card">
+        <h2>3C. Airside Static Pressure &amp; Temperature Rise (AFUE / Heat Transfer Verification)</h2>
+        <div class="grid">
+          <div class="field"><label>Return Air Temp - RADB (°F)</label><input type="number" step="0.1" id="fRetTemp" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Supply Air Temp - SADB (°F)</label><input type="number" step="0.1" id="fSupTemp" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Temp Rise - ΔT (°F)</label><input type="text" id="fDeltaT" readonly /><div class="range-hint" id="hint-f-dt"></div></div>
+          <div class="field"><label>Return Static - RESP (inWC)</label><input type="number" step="0.01" id="fRESP" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Supply Static - SESP (inWC)</label><input type="number" step="0.01" id="fSESP" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Total External Static - TESP (inWC)</label><input type="text" id="fTESP" readonly /><div class="range-hint" id="hint-f-tesp"></div></div>
+          <div class="field"><label>Measured Airflow (SCFM)</label><input type="number" id="fSCFM" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Delivered Output (BTU/h) &amp; Thermal Eff.</label><input type="text" id="fDeliveredBtu" readonly /></div>
+        </div>
+      </div>
+
+      <!-- HYDRONIC WATER MEASUREMENTS FOR BOILER / COMBI / TANKLESS / TANK -->
+      <div class="card" id="hydronic-water-card" style="display:none;">
+        <h2>3C. Hydronic Water Temperatures, Flow &amp; Output Verification</h2>
+        <div class="grid">
+          <div class="field"><label>Entering Water Temp - EWT (°F)</label><input type="number" step="0.1" id="wInTemp" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Leaving Water Temp - LWT (°F)</label><input type="number" step="0.1" id="wOutTemp" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Water Temp Rise - ΔT (°F)</label><input type="text" id="wDeltaT" readonly /><div class="range-hint" id="hint-w-dt"></div></div>
+          <div class="field"><label>Water Flow Rate (GPM)</label><input type="number" step="0.1" id="wGPM" oninput="recalculateAll()" /></div>
+          <div class="field"><label>System Water Pressure (PSI)</label><input type="number" step="0.1" id="wPSI" /></div>
+          <div class="field"><label>Delivered Output (BTU/h) &amp; Thermal Eff.</label><input type="text" id="wDeliveredBtu" readonly /></div>
+        </div>
+      </div>
+
+      <!-- ELECTRICAL & MOTOR MEASUREMENTS (GAS APPLIANCES) -->
+      <div class="card">
+        <h2>3D. Electrical &amp; Motor Readings (Blower, Inducer &amp; Pumps)</h2>
+        <div class="grid">
+          <div class="field"><label>Line Voltage (VAC)</label><input type="number" step="0.1" id="gVAC" /></div>
+          <div class="field"><label>Control Voltage (24VAC)</label><input type="number" step="0.1" id="g24VAC" /></div>
+          <div class="field"><label>Inducer Motor Current (Amps)</label><input type="number" step="0.01" id="gInducerAmps" oninput="recalculateAll()" /><div class="range-hint" id="hint-g-inducer"></div></div>
+          <div class="field"><label>Blower / Circulator Current (Amps)</label><input type="number" step="0.01" id="gBlowerAmps" oninput="recalculateAll()" /><div class="range-hint" id="hint-g-blower"></div></div>
+        </div>
+      </div>
+
       <!-- RE-ADJUST WORKFLOW (ORIGINAL VS FINAL) -->
       <div class="card">
-        <h2>3C. Clock-the-Meter Pass / Re-Adjust</h2>
+        <h2>3E. Clock-the-Meter Pass / Re-Adjust</h2>
         <div class="readjust-banner">
           <p style="margin:0 0 10px; font-size:13px; font-weight:600;">
-            If the appliance does not pass clock-the-meter or combustion/pressure checks, capture the initial readings as Original Values and re-adjust. You can re-adjust more than once; Original keeps the very first reading and Final updates with the latest adjustment.
+            If the appliance fails clock-the-meter or combustion checks, capture the initial readings as Original Values and re-adjust. You may re-adjust multiple times; Original retains the first reading and Final updates with your latest adjustment.
           </p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-warning btn-sm" onclick="captureOriginalAndPrepareAdjust()">Re-Adjust (Save Original &amp; Update Final)</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="saveFinalSnapshot()">Record Latest Values as Final</button>
           </div>
-
-          <div class="snapshot-box" id="original-snapshot-box">
-            <strong>Original Readings:</strong> <span id="orig-summary">Not captured yet</span>
-          </div>
-          <div class="snapshot-box" id="final-snapshot-box">
-            <strong>Latest / Final Readings:</strong> <span id="final-summary">Current live readings</span>
-          </div>
+          <div class="snapshot-box"><strong>Original Readings:</strong> <span id="orig-summary">Not captured</span></div>
+          <div class="snapshot-box"><strong>Latest / Final Readings:</strong> <span id="final-summary">Current live readings</span></div>
         </div>
       </div>
     </div>
@@ -580,63 +529,54 @@
     <!-- HEAT PUMP / COOLING TESTS -->
     <div id="tests-hp-block" style="display:none;">
       <div class="card">
-        <h2>3. Heat Pump / Cooling Performance Tests</h2>
+        <h2>3A. Refrigerant &amp; Airside Performance (SEER / HSPF Verification)</h2>
         <div class="grid">
-          <div class="field">
-            <label>Measured Superheat (°F)</label>
-            <input type="number" step="0.1" id="hpSH" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-hp-sh"></div>
-          </div>
-          <div class="field">
-            <label>Measured Subcooling (°F)</label>
-            <input type="number" step="0.1" id="hpSC" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-hp-sc"></div>
-          </div>
-          <div class="field">
-            <label>Return / Indoor Temp (°F)</label>
-            <input type="number" step="0.1" id="hpRet" oninput="recalculateAll()" />
-          </div>
-          <div class="field">
-            <label>Supply / Discharge Temp (°F)</label>
-            <input type="number" step="0.1" id="hpSup" oninput="recalculateAll()" />
-          </div>
-          <div class="field">
-            <label>Measured Temp Split / Rise (°F)</label>
-            <input type="text" id="hpDT" readonly />
-            <div class="range-hint" id="hint-hp-dt"></div>
-          </div>
-          <div class="field">
-            <label>Measured TESP (inWC)</label>
-            <input type="number" step="0.01" id="hpTESP" oninput="recalculateAll()" />
-            <div class="range-hint" id="hint-hp-tesp"></div>
-          </div>
+          <div class="field"><label>Measured Superheat (°F)</label><input type="number" step="0.1" id="hpSH" oninput="recalculateAll()" /><div class="range-hint" id="hint-hp-sh"></div></div>
+          <div class="field"><label>Measured Subcooling (°F)</label><input type="number" step="0.1" id="hpSC" oninput="recalculateAll()" /><div class="range-hint" id="hint-hp-sc"></div></div>
+          <div class="field"><label>Return Air Temp - RADB (°F)</label><input type="number" step="0.1" id="hpRet" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Supply Air Temp - SADB (°F)</label><input type="number" step="0.1" id="hpSup" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Temp Split / Rise - ΔT (°F)</label><input type="text" id="hpDT" readonly /><div class="range-hint" id="hint-hp-dt"></div></div>
+          <div class="field"><label>Return Static - RESP (inWC)</label><input type="number" step="0.01" id="hpRESP" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Supply Static - SESP (inWC)</label><input type="number" step="0.01" id="hpSESP" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Total External Static - TESP (inWC)</label><input type="text" id="hpTESP" readonly /><div class="range-hint" id="hint-hp-tesp"></div></div>
+          <div class="field"><label>Measured Airflow (SCFM)</label><input type="number" id="hpSCFM" oninput="recalculateAll()" /></div>
+          <div class="field"><label>Delivered Capacity (BTU/h)</label><input type="text" id="hpDeliveredBtu" readonly /></div>
           <div class="field"><label>Outdoor / Ambient Temp (°F)</label><input type="number" step="0.1" id="hpAmb" /></div>
-          <div class="field"><label>Measured Voltage (VAC)</label><input type="number" step="0.1" id="hpVAC" /></div>
-          <div class="field"><label>Measured Current (Amps)</label><input type="number" step="0.1" id="hpAmps" /></div>
+        </div>
+
+        <h3>3B. Electrical &amp; Motor Readings (Blower &amp; Compressor)</h3>
+        <div class="grid">
+          <div class="field"><label>Line Voltage (VAC)</label><input type="number" step="0.1" id="hpVAC" /></div>
+          <div class="field"><label>Indoor Blower Current (Amps)</label><input type="number" step="0.01" id="hpBlowerAmps" oninput="recalculateAll()" /><div class="range-hint" id="hint-hp-blower"></div></div>
+          <div class="field"><label>Compressor / Outdoor Current (Amps)</label><input type="number" step="0.01" id="hpCompAmps" oninput="recalculateAll()" /><div class="range-hint" id="hint-hp-comp"></div></div>
         </div>
       </div>
     </div>
 
   </div>
 
-  <!-- ==================== PAGE 4: TECHNICIAN NOTES & PDF REPORT ==================== -->
+  <!-- ==================== PAGE 4: MEASUREQUICK-STYLE PDF REPORT ==================== -->
   <div class="page" id="page-4">
     <div class="card no-print">
-      <h2>4. Technician Notes &amp; PDF Report</h2>
+      <h2>4. Technician Notes &amp; Generate PDF Report</h2>
       <div class="field">
-        <label>Additional Technician Information, Findings &amp; Recommendations</label>
-        <textarea id="techNotes" rows="5"></textarea>
+        <label>Technician Observations, Findings &amp; Recommendations</label>
+        <textarea id="techNotes" rows="4"></textarea>
       </div>
       <div style="margin-top:14px;">
         <button type="button" class="btn btn-accent" onclick="generatePDFReport()">Generate PDF Report</button>
       </div>
     </div>
 
-    <div class="card" id="report-output">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid var(--primary); padding-bottom:10px; margin-bottom:14px;">
-        <div>
-          <h2 style="border:none; margin:0; padding:0;">DUAL COMFORT HEATING &amp; COOLING</h2>
-          <small style="color:var(--muted);">Technical Commissioning &amp; Diagnostic Report</small>
+    <!-- MEASUREQUICK-STYLE REPORT SHEET -->
+    <div class="card" id="report-output" style="padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid var(--primary); padding-bottom:12px; margin-bottom:16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="brand-logo" style="width:52px; height:52px; font-size:10.5px;"><span>DUAL</span><span>COMFORT</span></div>
+          <div>
+            <h2 style="border:none; margin:0; padding:0; font-size:19px;">DUAL COMFORT HEATING &amp; COOLING</h2>
+            <div style="font-size:12px; color:var(--muted);">System Vitals &amp; Commissioning Report • Ontario, Canada</div>
+          </div>
         </div>
         <div style="text-align:right; font-size:12px;">
           <strong id="rep-date"></strong><br/>
@@ -644,13 +584,33 @@
         </div>
       </div>
 
-      <div id="rep-client-equip" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:13px; margin-bottom:14px;"></div>
+      <!-- Client & Equipment Header -->
+      <div id="rep-client-equip" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; font-size:13px; margin-bottom:16px;"></div>
+
+      <!-- System Vitals Visual Gauges (measureQuick Style) -->
+      <h3 style="margin-top:0;">What Are Your System Vitals?</h3>
+      <div class="vitals-grid" id="rep-vitals-grid"></div>
+
+      <!-- Subsystem Review Grid (measureQuick Style) -->
+      <h3>Subsystem Review</h3>
+      <div class="subsys-grid" id="rep-subsys-grid"></div>
+
+      <!-- Nameplate Specifications -->
       <div id="rep-specs-block"></div>
+
+      <!-- Measurement Details Tables -->
       <div id="rep-tests-block"></div>
+
+      <!-- Original vs Final Comparison -->
       <div id="rep-comparison-block"></div>
 
-      <h3>Technician Notes</h3>
-      <div id="rep-notes" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:13px; white-space:pre-wrap;"></div>
+      <!-- Technician Notes -->
+      <h3>Service Summary &amp; Technician Recommendations</h3>
+      <div id="rep-notes" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; font-size:13px; white-space:pre-wrap; min-height:50px;"></div>
+
+      <p style="font-size:10px; color:var(--muted); margin-top:18px; text-align:center;">
+        © Dual Comfort Heating &amp; Cooling • Tested in accordance with CSA B149.1 / TSSA &amp; Manufacturer Specifications.
+      </p>
     </div>
   </div>
 
@@ -688,7 +648,10 @@
     document.getElementById('tests-gas-block').style.display = isHP ? 'none' : 'block';
     document.getElementById('tests-hp-block').style.display = isHP ? 'block' : 'none';
 
-    updateStagingTestVisibility();
+    document.getElementById('airside-furnace-card').style.display = selectedAppliance.mode === 'furnace' ? 'block' : 'none';
+    document.getElementById('hydronic-water-card').style.display = (selectedAppliance.mode === 'hydronic' || selectedAppliance.mode === 'tank') ? 'block' : 'none';
+
+    updateFurnaceStagingUI();
     recalculateAll();
   }
 
@@ -706,16 +669,16 @@
       const stage = document.getElementById('furnaceStage').value;
       const multi = stage === 'two' || stage === 'modulating';
       document.getElementById('test-1-title').textContent = multi
-        ? '3A. Clock Meter & Firing Test (High / Max Stage)'
-        : '3A. Clock Meter & Firing Test (Single Stage)';
+        ? '3A. Clock Meter & Combustion (High / Max Stage)'
+        : '3A. Clock Meter & Combustion (Single Stage)';
       document.getElementById('card-test-2').style.display = multi ? 'block' : 'none';
       document.getElementById('test-2-title').textContent = stage === 'two'
-        ? '3B. Clock Meter & Firing Test (Low Stage)'
-        : '3B. Clock Meter & Firing Test (Low / Min Modulation)';
+        ? '3B. Clock Meter & Combustion (Low Stage)'
+        : '3B. Clock Meter & Combustion (Low / Min Modulation)';
     } else {
-      document.getElementById('test-1-title').textContent = '3A. Clock Meter & Firing Test (High / Max Rate)';
+      document.getElementById('test-1-title').textContent = '3A. Clock Meter & Combustion (High / Max Rate)';
       document.getElementById('card-test-2').style.display = 'block';
-      document.getElementById('test-2-title').textContent = '3B. Clock Meter & Firing Test (Low / Min Rate)';
+      document.getElementById('test-2-title').textContent = '3B. Clock Meter & Combustion (Low / Min Rate)';
     }
   }
 
@@ -733,8 +696,8 @@
     const subtitles = {
       1: 'Step 1 of 4 • Appliance Selection',
       2: 'Step 2 of 4 • Technical Specifications',
-      3: 'Step 3 of 4 • Tests & Acceptance Ranges',
-      4: 'Step 4 of 4 • Notes & PDF Report'
+      3: 'Step 3 of 4 • Field Tests & Verification',
+      4: 'Step 4 of 4 • System Vitals & PDF Report'
     };
     document.getElementById('header-subtitle').textContent = subtitles[p];
     document.getElementById('btn-prev').style.visibility = p === 1 ? 'hidden' : 'visible';
@@ -802,9 +765,9 @@
     const mode = selectedAppliance.mode;
     const fuel = document.getElementById('specFuel').value;
     const btuPerFt3 = fuel === 'Propane' ? 2500 : 1050;
-    const mjPerM3 = fuel === 'Propane' ? 93.1 : 37.05;
 
-    let highSpec = null, lowSpec = null, inletMin = null, inletMax = null, manMin = null, manMax = null, psSpec = null, maxTempRise = null;
+    let highSpec = null, lowSpec = null, inletMin = null, inletMax = null, manMin = null, manMax = null, psSpec = null;
+    let minRise = null, maxRise = null, maxTESP = null, blowerFLA = null, inducerFLA = null;
 
     if (mode === 'furnace') {
       const stage = document.getElementById('furnaceStage').value;
@@ -814,6 +777,7 @@
       } else if (stage === 'two') {
         highSpec = parseFloat(document.getElementById('specHighBtu').value);
         lowSpec = parseFloat(document.getElementById('specLowBtu').value);
+        psSpec = parseFloat(document.getElementById('specHighPS').value);
       } else {
         highSpec = parseFloat(document.getElementById('specModMaxBtu').value);
         lowSpec = parseFloat(document.getElementById('specModMinBtu').value);
@@ -823,7 +787,11 @@
       inletMax = parseFloat(document.getElementById('specInletMax').value);
       manMin = parseFloat(document.getElementById('specManMin').value);
       manMax = parseFloat(document.getElementById('specManMax').value);
-      maxTempRise = parseFloat(document.getElementById('specMaxRise').value);
+      minRise = parseFloat(document.getElementById('specMinRise').value);
+      maxRise = parseFloat(document.getElementById('specMaxRise').value);
+      maxTESP = parseFloat(document.getElementById('specMaxTESP').value);
+      blowerFLA = parseFloat(document.getElementById('specBlowerFLA').value);
+      inducerFLA = parseFloat(document.getElementById('specInducerFLA').value);
     } else if (mode === 'hydronic') {
       highSpec = parseFloat(document.getElementById('specHydMaxBtu').value);
       lowSpec = parseFloat(document.getElementById('specHydMinBtu').value);
@@ -831,42 +799,53 @@
       inletMax = parseFloat(document.getElementById('specHydInletMax').value);
       manMin = parseFloat(document.getElementById('specHydManMin').value);
       manMax = parseFloat(document.getElementById('specHydManMax').value);
-      maxTempRise = parseFloat(document.getElementById('specMaxWaterRise').value);
+      psSpec = parseFloat(document.getElementById('specHydPS').value);
+      maxRise = parseFloat(document.getElementById('specMaxWaterRise').value);
+      blowerFLA = parseFloat(document.getElementById('specHydPumpFLA').value);
+      inducerFLA = parseFloat(document.getElementById('specHydInducerFLA').value);
     } else if (mode === 'tank') {
       highSpec = parseFloat(document.getElementById('specTankBtu').value);
       inletMin = parseFloat(document.getElementById('specTankInletMin').value);
       inletMax = parseFloat(document.getElementById('specTankInletMax').value);
       manMin = parseFloat(document.getElementById('specTankManMin').value);
       manMax = parseFloat(document.getElementById('specTankManMax').value);
-      maxTempRise = parseFloat(document.getElementById('specTankRise').value);
+      maxRise = parseFloat(document.getElementById('specTankRise').value);
     }
 
-    return { btuPerFt3, mjPerM3, highSpec, lowSpec, inletMin, inletMax, manMin, manMax, psSpec, maxTempRise };
+    return { btuPerFt3, highSpec, lowSpec, inletMin, inletMax, manMin, manMax, psSpec, minRise, maxRise, maxTESP, blowerFLA, inducerFLA };
   }
 
   function evaluateRange(val, min, max, label, unit = '') {
-    if (val === '' || val === null || isNaN(parseFloat(val))) return { ok: null, text: '' };
+    if (val === '' || val === null || isNaN(parseFloat(val))) return { ok: null, text: '', pctPos: 50 };
     const v = parseFloat(val);
     const hasMin = min !== null && min !== undefined && !isNaN(min);
     const hasMax = max !== null && max !== undefined && !isNaN(max);
-    if (!hasMin && !hasMax) return { ok: null, text: '' };
+    if (!hasMin && !hasMax) return { ok: null, text: '', pctPos: 50 };
 
     let ok = true;
     let rangeStr = '';
+    let pctPos = 50;
+
     if (hasMin && hasMax) {
       rangeStr = `${min} - ${max} ${unit}`;
       ok = v >= min && v <= max;
+      const span = max - min || 1;
+      pctPos = 25 + ((v - min) / span) * 50;
+      pctPos = Math.max(5, Math.min(95, pctPos));
     } else if (hasMin) {
       rangeStr = `>= ${min} ${unit}`;
       ok = v >= min;
+      pctPos = ok ? 55 : 15;
     } else if (hasMax) {
       rangeStr = `<= ${max} ${unit}`;
       ok = v <= max;
+      pctPos = ok ? 45 : 88;
     }
 
     return {
       ok,
-      text: `${ok ? 'NORMAL' : 'ATYPICAL'} (${label} Spec: ${rangeStr})`,
+      pctPos,
+      text: `${ok ? 'NORMAL' : 'ATYPICAL'} (${label}: ${rangeStr})`,
       color: ok ? 'var(--success)' : 'var(--danger)'
     };
   }
@@ -886,22 +865,15 @@
 
     const totalVolume = dial * revs;
     const volPerHour = (totalVolume * 3600) / sec;
-
     let btuh, m3h;
     if (dial < 0.5) {
       m3h = volPerHour;
-      const ft3h = m3h * 35.3147;
-      btuh = Math.round(ft3h * specs.btuPerFt3);
+      btuh = Math.round(m3h * 35.3147 * specs.btuPerFt3);
     } else {
-      const ft3h = volPerHour;
-      m3h = ft3h / 35.3147;
-      btuh = Math.round(ft3h * specs.btuPerFt3);
+      m3h = volPerHour / 35.3147;
+      btuh = Math.round(volPerHour * specs.btuPerFt3);
     }
-
-    let pctDiff = null;
-    if (specBtu && !isNaN(specBtu) && specBtu > 0) {
-      pctDiff = ((btuh - specBtu) / specBtu) * 100;
-    }
+    let pctDiff = (specBtu && !isNaN(specBtu) && specBtu > 0) ? ((btuh - specBtu) / specBtu) * 100 : null;
     return { btuh, m3h: m3h.toFixed(2), pctDiff };
   }
 
@@ -909,84 +881,150 @@
     if (selectedAppliance.mode !== 'heatpump') {
       const specs = getActiveGasSpecs();
 
-      // Test 1 clocking
+      // Clocking T1
       const c1 = computeClocking('t1DialSize', 't1Revs', 't1Sec', specs.highSpec, specs);
       if (c1) {
         const diffStr = c1.pctDiff !== null ? ` (${c1.pctDiff > 0 ? '+' : ''}${c1.pctDiff.toFixed(1)}%)` : '';
         document.getElementById('t1CalcBtu').value = `${c1.btuh.toLocaleString()} BTU/h${diffStr}`;
         document.getElementById('t1CalcM3h').value = `${c1.m3h} m³/h`;
-        if (specs.highSpec) {
-          const btuMin = specs.highSpec * 0.95;
-          const btuMax = specs.highSpec * 1.05;
-          setHint('hint-t1-btu', evaluateRange(c1.btuh, btuMin, btuMax, 'Input ±5%', 'BTU/h'));
-        } else {
-          setHint('hint-t1-btu', { text: '' });
-        }
+        setHint('hint-t1-btu', specs.highSpec ? evaluateRange(c1.btuh, specs.highSpec * 0.95, specs.highSpec * 1.05, '±5%', 'BTU/h') : { text: '' });
       } else {
         document.getElementById('t1CalcBtu').value = '';
         document.getElementById('t1CalcM3h').value = '';
         setHint('hint-t1-btu', { text: '' });
       }
 
-      // Test 2 clocking
+      // Clocking T2
       const c2 = computeClocking('t2DialSize', 't2Revs', 't2Sec', specs.lowSpec, specs);
       if (c2) {
         const diffStr2 = c2.pctDiff !== null ? ` (${c2.pctDiff > 0 ? '+' : ''}${c2.pctDiff.toFixed(1)}%)` : '';
         document.getElementById('t2CalcBtu').value = `${c2.btuh.toLocaleString()} BTU/h${diffStr2}`;
         document.getElementById('t2CalcM3h').value = `${c2.m3h} m³/h`;
-        if (specs.lowSpec) {
-          setHint('hint-t2-btu', evaluateRange(c2.btuh, specs.lowSpec * 0.95, specs.lowSpec * 1.05, 'Low Input ±5%', 'BTU/h'));
-        } else {
-          setHint('hint-t2-btu', { text: '' });
-        }
+        setHint('hint-t2-btu', specs.lowSpec ? evaluateRange(c2.btuh, specs.lowSpec * 0.95, specs.lowSpec * 1.05, '±5%', 'BTU/h') : { text: '' });
       } else {
         document.getElementById('t2CalcBtu').value = '';
         document.getElementById('t2CalcM3h').value = '';
         setHint('hint-t2-btu', { text: '' });
       }
 
-      // Delta T Test 1
-      const inT = parseFloat(document.getElementById('t1InTemp').value);
-      const outT = parseFloat(document.getElementById('t1OutTemp').value);
-      if (!isNaN(inT) && !isNaN(outT)) {
-        const dt = (outT - inT).toFixed(1);
-        document.getElementById('t1DeltaT').value = `${dt} °F`;
-        setHint('hint-t1-dt', evaluateRange(dt, null, specs.maxTempRise, 'Max Rise', '°F'));
-      } else {
-        document.getElementById('t1DeltaT').value = '';
-        setHint('hint-t1-dt', { text: '' });
-      }
-
-      // Dynamic ranges for pressures & COaf
+      // Pressures & Combustion
       setHint('hint-t1-inlet', evaluateRange(document.getElementById('t1Inlet').value, specs.inletMin, specs.inletMax, 'Inlet', 'inWC'));
       setHint('hint-t1-man', evaluateRange(document.getElementById('t1Man').value, specs.manMin, specs.manMax, 'Manifold', 'inWC'));
       setHint('hint-t1-ps', evaluateRange(document.getElementById('t1PS').value, specs.psSpec, null, 'PS', 'inWC'));
-      setHint('hint-t1-coaf', evaluateRange(document.getElementById('t1COaf').value, 0, 400, 'COaf Max', 'ppm'));
+      setHint('hint-t1-coaf', evaluateRange(document.getElementById('t1COaf').value, 0, 400, 'Max', 'ppm'));
 
       setHint('hint-t2-inlet', evaluateRange(document.getElementById('t2Inlet').value, specs.inletMin, specs.inletMax, 'Inlet', 'inWC'));
       setHint('hint-t2-man', evaluateRange(document.getElementById('t2Man').value, specs.manMin, specs.manMax, 'Manifold', 'inWC'));
       setHint('hint-t2-ps', evaluateRange(document.getElementById('t2PS').value, specs.psSpec, null, 'PS', 'inWC'));
-      setHint('hint-t2-coaf', evaluateRange(document.getElementById('t2COaf').value, 0, 400, 'COaf Max', 'ppm'));
+      setHint('hint-t2-coaf', evaluateRange(document.getElementById('t2COaf').value, 0, 400, 'Max', 'ppm'));
+
+      // Furnace Airside
+      if (selectedAppliance.mode === 'furnace') {
+        const ret = parseFloat(document.getElementById('fRetTemp').value);
+        const sup = parseFloat(document.getElementById('fSupTemp').value);
+        let dt = null;
+        if (!isNaN(ret) && !isNaN(sup)) {
+          dt = sup - ret;
+          document.getElementById('fDeltaT').value = `${dt.toFixed(1)} °F`;
+          setHint('hint-f-dt', evaluateRange(dt, specs.minRise, specs.maxRise, 'Rise', '°F'));
+        } else {
+          document.getElementById('fDeltaT').value = '';
+          setHint('hint-f-dt', { text: '' });
+        }
+
+        const resp = parseFloat(document.getElementById('fRESP').value);
+        const sesp = parseFloat(document.getElementById('fSESP').value);
+        if (!isNaN(resp) || !isNaN(sesp)) {
+          const tesp = (Math.abs(resp || 0) + Math.abs(sesp || 0));
+          document.getElementById('fTESP').value = `${tesp.toFixed(2)} inWC`;
+          setHint('hint-f-tesp', evaluateRange(tesp, null, specs.maxTESP, 'Max TESP', 'inWC'));
+        } else {
+          document.getElementById('fTESP').value = '';
+          setHint('hint-f-tesp', { text: '' });
+        }
+
+        const scfm = parseFloat(document.getElementById('fSCFM').value);
+        if (dt && scfm) {
+          const outBtu = Math.round(1.08 * scfm * dt);
+          const effStr = c1 ? ` (${((outBtu / c1.btuh) * 100).toFixed(1)}% Thermal Eff)` : '';
+          document.getElementById('fDeliveredBtu').value = `${outBtu.toLocaleString()} BTU/h${effStr}`;
+        } else {
+          document.getElementById('fDeliveredBtu').value = '';
+        }
+      }
+
+      // Hydronic Water
+      if (selectedAppliance.mode === 'hydronic' || selectedAppliance.mode === 'tank') {
+        const wIn = parseFloat(document.getElementById('wInTemp').value);
+        const wOut = parseFloat(document.getElementById('wOutTemp').value);
+        let wdt = null;
+        if (!isNaN(wIn) && !isNaN(wOut)) {
+          wdt = wOut - wIn;
+          document.getElementById('wDeltaT').value = `${wdt.toFixed(1)} °F`;
+          setHint('hint-w-dt', evaluateRange(wdt, null, specs.maxRise, 'Max Rise', '°F'));
+        } else {
+          document.getElementById('wDeltaT').value = '';
+          setHint('hint-w-dt', { text: '' });
+        }
+
+        const gpm = parseFloat(document.getElementById('wGPM').value);
+        if (wdt && gpm) {
+          const wOutBtu = Math.round(500 * gpm * wdt);
+          const effStr = c1 ? ` (${((wOutBtu / c1.btuh) * 100).toFixed(1)}% Thermal Eff)` : '';
+          document.getElementById('wDeliveredBtu').value = `${wOutBtu.toLocaleString()} BTU/h${effStr}`;
+        } else {
+          document.getElementById('wDeliveredBtu').value = '';
+        }
+      }
+
+      // Motors
+      setHint('hint-g-inducer', evaluateRange(document.getElementById('gInducerAmps').value, null, specs.inducerFLA, 'FLA', 'A'));
+      setHint('hint-g-blower', evaluateRange(document.getElementById('gBlowerAmps').value, null, specs.blowerFLA, 'FLA', 'A'));
+
     } else {
+      // Heat Pump / Cooling
       const ratedSH = parseFloat(document.getElementById('specRatedSH').value);
       const ratedSC = parseFloat(document.getElementById('specRatedSC').value);
       const maxTESP = parseFloat(document.getElementById('specHpMaxTESP').value);
       const ratedDT = parseFloat(document.getElementById('specHpDeltaT').value);
+      const bFLA = parseFloat(document.getElementById('specHpBlowerFLA').value);
+      const cFLA = parseFloat(document.getElementById('specHpCompFLA').value);
 
-      setHint('hint-hp-sh', evaluateRange(document.getElementById('hpSH').value, !isNaN(ratedSH) ? ratedSH - 3 : null, !isNaN(ratedSH) ? ratedSH + 3 : null, 'Superheat', '°F'));
-      setHint('hint-hp-sc', evaluateRange(document.getElementById('hpSC').value, !isNaN(ratedSC) ? ratedSC - 3 : null, !isNaN(ratedSC) ? ratedSC + 3 : null, 'Subcooling', '°F'));
-      setHint('hint-hp-tesp', evaluateRange(document.getElementById('hpTESP').value, null, maxTESP, 'Max TESP', 'inWC'));
+      setHint('hint-hp-sh', evaluateRange(document.getElementById('hpSH').value, !isNaN(ratedSH) ? ratedSH - 3 : null, !isNaN(ratedSH) ? ratedSH + 3 : null, 'Target ±3', '°F'));
+      setHint('hint-hp-sc', evaluateRange(document.getElementById('hpSC').value, !isNaN(ratedSC) ? ratedSC - 3 : null, !isNaN(ratedSC) ? ratedSC + 3 : null, 'Target ±3', '°F'));
 
       const ret = parseFloat(document.getElementById('hpRet').value);
       const sup = parseFloat(document.getElementById('hpSup').value);
+      let dt = null;
       if (!isNaN(ret) && !isNaN(sup)) {
-        const dt = Math.abs(sup - ret).toFixed(1);
-        document.getElementById('hpDT').value = `${dt} °F`;
-        setHint('hint-hp-dt', evaluateRange(dt, !isNaN(ratedDT) ? ratedDT - 4 : null, !isNaN(ratedDT) ? ratedDT + 4 : null, 'Temp Split', '°F'));
+        dt = Math.abs(sup - ret);
+        document.getElementById('hpDT').value = `${dt.toFixed(1)} °F`;
+        setHint('hint-hp-dt', evaluateRange(dt, !isNaN(ratedDT) ? ratedDT - 4 : null, !isNaN(ratedDT) ? ratedDT + 4 : null, 'Target ±4', '°F'));
       } else {
         document.getElementById('hpDT').value = '';
         setHint('hint-hp-dt', { text: '' });
       }
+
+      const resp = parseFloat(document.getElementById('hpRESP').value);
+      const sesp = parseFloat(document.getElementById('hpSESP').value);
+      if (!isNaN(resp) || !isNaN(sesp)) {
+        const tesp = (Math.abs(resp || 0) + Math.abs(sesp || 0));
+        document.getElementById('hpTESP').value = `${tesp.toFixed(2)} inWC`;
+        setHint('hint-hp-tesp', evaluateRange(tesp, null, maxTESP, 'Max TESP', 'inWC'));
+      } else {
+        document.getElementById('hpTESP').value = '';
+        setHint('hint-hp-tesp', { text: '' });
+      }
+
+      const scfm = parseFloat(document.getElementById('hpSCFM').value);
+      if (dt && scfm) {
+        document.getElementById('hpDeliveredBtu').value = `${Math.round(1.08 * scfm * dt).toLocaleString()} BTU/h`;
+      } else {
+        document.getElementById('hpDeliveredBtu').value = '';
+      }
+
+      setHint('hint-hp-blower', evaluateRange(document.getElementById('hpBlowerAmps').value, null, bFLA, 'FLA', 'A'));
+      setHint('hint-hp-comp', evaluateRange(document.getElementById('hpCompAmps').value, null, cFLA, 'RLA/FLA', 'A'));
     }
   }
 
@@ -1028,62 +1066,167 @@
     document.getElementById('final-summary').textContent = formatSnapText(finalSnapshot);
   }
 
+  function vitalCardHTML(label, displayVal, evalObj, lowTxt = 'Low', okTxt = 'Normal', highTxt = 'High') {
+    const color = evalObj.ok === false ? 'var(--danger)' : 'var(--primary)';
+    const pinPct = evalObj.pctPos !== undefined ? evalObj.pctPos : 50;
+    return `
+      <div class="vital-card">
+        <div class="vital-label">${label}</div>
+        <div class="vital-val" style="color:${color};">${displayVal || '--'}</div>
+        <div class="vital-bar-wrap">
+          <div class="vital-pin" style="left:${pinPct}%;"></div>
+          <div class="vital-bar"><div class="seg-low"></div><div class="seg-ok"></div><div class="seg-high"></div></div>
+          <div class="vital-scale"><span>${lowTxt}</span><span>${okTxt}</span><span>${highTxt}</span></div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderReport() {
-    document.getElementById('rep-date').textContent = 'Date: ' + (document.getElementById('serviceDate').value || '');
-    document.getElementById('rep-tech').textContent = 'Tech: ' + (document.getElementById('techName').value || '');
+    document.getElementById('rep-date').textContent = 'Date of Service: ' + (document.getElementById('serviceDate').value || '');
+    document.getElementById('rep-tech').textContent = 'Technician: ' + (document.getElementById('techName').value || '');
+
+    const yr = parseInt(document.getElementById('specYear').value);
+    const age = !isNaN(yr) ? (new Date().getFullYear() - yr) + ' yrs' : '--';
 
     document.getElementById('rep-client-equip').innerHTML = `
       <strong>Customer:</strong> ${document.getElementById('custName').value || ''} &nbsp;|&nbsp;
       <strong>Address:</strong> ${document.getElementById('custAddress').value || ''}<br/>
-      <strong>Category / Appliance:</strong> ${selectedAppliance.category} - ${selectedAppliance.type} &nbsp;|&nbsp;
+      <strong>System Profile:</strong> ${selectedAppliance.category} — ${selectedAppliance.type} &nbsp;|&nbsp;
       <strong>Brand / Model / S/N:</strong> ${document.getElementById('specBrand').value || ''} / ${document.getElementById('specModel').value || ''} / ${document.getElementById('specSerial').value || ''}<br/>
-      <strong>Fuel / Efficiency:</strong> ${document.getElementById('specFuel').value} / ${document.getElementById('specEff').value || ''}%
+      <strong>Fuel / Rated Eff. / Age:</strong> ${document.getElementById('specFuel').value} / ${document.getElementById('specEff').value || '--'}% / ${age}
     `;
 
-    let specsHtml = '<h3>Technical Specifications</h3><table class="report-table"><tbody>';
-    if (selectedAppliance.mode === 'furnace') {
-      specsHtml += `
-        <tr><th>Staging</th><td>${document.getElementById('furnaceStage').value}</td><th>Motor / VAC</th><td>${document.getElementById('specMotorType').value} / ${document.getElementById('specVAC').value || ''} VAC</td></tr>
-        <tr><th>Inlet / Manifold Spec</th><td>Inlet: ${document.getElementById('specInletMin').value || ''}-${document.getElementById('specInletMax').value || ''} inWC | Man: ${document.getElementById('specManMin').value || ''}-${document.getElementById('specManMax').value || ''} inWC</td><th>Max TESP / Rise / Filter</th><td>${document.getElementById('specMaxTESP').value || ''} inWC / ${document.getElementById('specMaxRise').value || ''}°F / ${document.getElementById('specFilterDim').value || ''}</td></tr>
-      `;
-    } else if (selectedAppliance.mode === 'heatpump') {
-      specsHtml += `
-        <tr><th>System / Refrigerant</th><td>${document.getElementById('hpType').value} / ${document.getElementById('specRefrigerant').value || ''}</td><th>Charge / Motor / VAC</th><td>${document.getElementById('specFactoryCharge').value || ''} oz / ${document.getElementById('specHpMotorType').value} / ${document.getElementById('specHpVAC').value || ''} VAC</td></tr>
-        <tr><th>Rated SH / SC</th><td>SH: ${document.getElementById('specRatedSH').value || ''}°F | SC: ${document.getElementById('specRatedSC').value || ''}°F</td><th>Max TESP / Split / Filter</th><td>${document.getElementById('specHpMaxTESP').value || ''} inWC / ${document.getElementById('specHpDeltaT').value || ''}°F / ${document.getElementById('specHpFilterDim').value || ''}</td></tr>
-      `;
-    } else if (selectedAppliance.mode === 'hydronic') {
-      specsHtml += `
-        <tr><th>Input Range (Min-Max)</th><td>${document.getElementById('specHydMinBtu').value || ''} - ${document.getElementById('specHydMaxBtu').value || ''} BTU/h</td><th>Max Water Temp Rise</th><td>${document.getElementById('specMaxWaterRise').value || ''} °F</td></tr>
-      `;
-    } else if (selectedAppliance.mode === 'tank') {
-      specsHtml += `
-        <tr><th>Tank Capacity / Input</th><td>${document.getElementById('specTankCap').value || ''} / ${document.getElementById('specTankBtu').value || ''} BTU/h</td><th>Max Water Temp Rise</th><td>${document.getElementById('specTankRise').value || ''} °F</td></tr>
-      `;
-    }
-    specsHtml += '</tbody></table>';
-    document.getElementById('rep-specs-block').innerHTML = specsHtml;
+    let vitalsHtml = '';
+    let subsysHtml = '';
+    let specsHtml = '<h3>Equipment Nameplate Specifications</h3><table class="report-table"><tbody>';
+    let testsHtml = '<h3>Measurement Details &amp; Verification</h3><table class="report-table"><tbody>';
 
-    let testsHtml = '<h3>Test Measurements</h3><table class="report-table"><tbody>';
     if (selectedAppliance.mode !== 'heatpump') {
-      testsHtml += `
-        <tr><th>Test 1 Clocking &amp; Input</th><td>${document.getElementById('t1Sec').value || ''} s (${document.getElementById('t1Revs').value} rev of ${document.getElementById('t1DialSize').value} m³) &rarr; <strong>${document.getElementById('t1CalcBtu').value}</strong> (${document.getElementById('t1CalcM3h').value})</td></tr>
-        <tr><th>Test 1 Pressures &amp; Temp</th><td>Inlet: <strong>${document.getElementById('t1Inlet').value || ''}</strong> inWC | Man: <strong>${document.getElementById('t1Man').value || ''}</strong> inWC | PS: <strong>${document.getElementById('t1PS').value || ''}</strong> inWC | &Delta;T: <strong>${document.getElementById('t1DeltaT').value}</strong></td></tr>
-        <tr><th>Test 1 Combustion</th><td>O₂: ${document.getElementById('t1O2').value || ''}% | CO: ${document.getElementById('t1CO').value || ''} ppm | COaf: <strong>${document.getElementById('t1COaf').value || ''} ppm</strong> | Stack: ${document.getElementById('t1Stack').value || ''}°F | Eff: ${document.getElementById('t1Eff').value || ''}%</td></tr>
-      `;
-      if (document.getElementById('card-test-2').style.display !== 'none') {
+      const specs = getActiveGasSpecs();
+      const manVal = document.getElementById('t1Man').value;
+      const manEval = evaluateRange(manVal, specs.manMin, specs.manMax, 'Manifold', 'inWC');
+      const inletEval = evaluateRange(document.getElementById('t1Inlet').value, specs.inletMin, specs.inletMax, 'Inlet', 'inWC');
+      const coafVal = document.getElementById('t1COaf').value;
+      const coafEval = evaluateRange(coafVal, 0, 400, 'COaf', 'ppm');
+      const effVal = document.getElementById('t1Eff').value;
+      const ratedEff = parseFloat(document.getElementById('specEff').value);
+      const effEval = evaluateRange(effVal, !isNaN(ratedEff) ? ratedEff - 3 : 78, 100, 'Eff', '%');
+
+      vitalsHtml += vitalCardHTML('Manifold Pressure', manVal ? `${manVal} inWC` : '--', manEval, 'Low', `${specs.manMin || ''}-${specs.manMax || ''}`, 'High');
+      vitalsHtml += vitalCardHTML('Combustion CO Air-Free', coafVal ? `${coafVal} ppm` : '--', coafEval, '0-100', 'Normal (<400)', '>400');
+      vitalsHtml += vitalCardHTML('Combustion Efficiency', effVal ? `${effVal}%` : '--', effEval, 'Low', 'In Range', 'High');
+
+      if (selectedAppliance.mode === 'furnace') {
+        const dtStr = document.getElementById('fDeltaT').value;
+        const dtNum = parseFloat(dtStr);
+        const dtEval = evaluateRange(dtNum, specs.minRise, specs.maxRise, 'Rise', '°F');
+        const tespStr = document.getElementById('fTESP').value;
+        const tespNum = parseFloat(tespStr);
+        const tespEval = evaluateRange(tespNum, null, specs.maxTESP, 'TESP', 'inWC');
+        vitalsHtml += vitalCardHTML('Temperature Split (ΔT)', dtStr || '--', dtEval, 'Low', `${specs.minRise || ''}-${specs.maxRise || ''}`, 'High');
+        vitalsHtml += vitalCardHTML('Total External Static (TESP)', tespStr || '--', tespEval, 'Low', `Max ${specs.maxTESP || ''}`, 'High');
+
+        const airOk = dtEval.ok !== false && tespEval.ok !== false;
+        const elecOk = evaluateRange(document.getElementById('gBlowerAmps').value, null, specs.blowerFLA, 'FLA', 'A').ok !== false;
+        subsysHtml = `
+          <div class="subsys-item"><span>Fuel Delivery System</span><span class="${(inletEval.ok!==false && manEval.ok!==false)?'dot-ok':'dot-bad'}">${(inletEval.ok!==false && manEval.ok!==false)?'✓ In Range':'! Out of Range'}</span></div>
+          <div class="subsys-item"><span>Combustion Safety (COaf)</span><span class="${coafEval.ok!==false?'dot-ok':'dot-bad'}">${coafEval.ok!==false?'✓ In Range':'! Out of Range'}</span></div>
+          <div class="subsys-item"><span>Air Distribution &amp; Static</span><span class="${airOk?'dot-ok':'dot-bad'}">${airOk?'✓ In Range':'! Out of Range'}</span></div>
+          <div class="subsys-item"><span>Electrical &amp; Motors</span><span class="${elecOk?'dot-ok':'dot-bad'}">${elecOk?'✓ In Range':'! Out of Range'}</span></div>
+        `;
+
+        specsHtml += `
+          <tr><th>Staging / Motor / VAC</th><td>${document.getElementById('furnaceStage').value} / ${document.getElementById('specMotorType').value} / ${document.getElementById('specVAC').value || ''} VAC</td><th>Filter / Rated Airflow</th><td>${document.getElementById('specFilterDim').value || ''} / ${document.getElementById('specAirflow').value || ''} SCFM</td></tr>
+          <tr><th>Inlet / Manifold Spec</th><td>Inlet: ${specs.inletMin || ''}-${specs.inletMax || ''} inWC | Man: ${specs.manMin || ''}-${specs.manMax || ''} inWC</td><th>Temp Rise / Max TESP</th><td>${specs.minRise || ''}-${specs.maxRise || ''}°F / Max ${specs.maxTESP || ''} inWC</td></tr>
+        `;
+
         testsHtml += `
-          <tr><th>Test 2 Clocking &amp; Input</th><td>${document.getElementById('t2Sec').value || ''} s &rarr; <strong>${document.getElementById('t2CalcBtu').value}</strong> (${document.getElementById('t2CalcM3h').value})</td></tr>
-          <tr><th>Test 2 Pressures &amp; Combustion</th><td>Inlet: ${document.getElementById('t2Inlet').value || ''} | Man: <strong>${document.getElementById('t2Man').value || ''}</strong> inWC | O₂: ${document.getElementById('t2O2').value || ''}% | CO: ${document.getElementById('t2CO').value || ''} | COaf: <strong>${document.getElementById('t2COaf').value || ''} ppm</strong> | Eff: ${document.getElementById('t2Eff').value || ''}%</td></tr>
+          <tr><th>Airside Temp &amp; Airflow</th><td>RADB: ${document.getElementById('fRetTemp').value || '--'}°F &rarr; SADB: ${document.getElementById('fSupTemp').value || '--'}°F (<strong>ΔT: ${dtStr || '--'}</strong>) | Airflow: ${document.getElementById('fSCFM').value || '--'} SCFM</td></tr>
+          <tr><th>Static Pressures &amp; Output</th><td>RESP: ${document.getElementById('fRESP').value || '--'} inWC | SESP: ${document.getElementById('fSESP').value || '--'} inWC | <strong>TESP: ${tespStr || '--'}</strong> | Output: <strong>${document.getElementById('fDeliveredBtu').value || '--'}</strong></td></tr>
+        `;
+      } else {
+        const wdtStr = document.getElementById('wDeltaT').value;
+        const wdtEval = evaluateRange(parseFloat(wdtStr), null, specs.maxRise, 'Rise', '°F');
+        vitalsHtml += vitalCardHTML('Water Temp Rise (ΔT)', wdtStr || '--', wdtEval, 'Low', `Max ${specs.maxRise || ''}`, 'High');
+
+        subsysHtml = `
+          <div class="subsys-item"><span>Fuel Delivery System</span><span class="${(inletEval.ok!==false && manEval.ok!==false)?'dot-ok':'dot-bad'}">${(inletEval.ok!==false && manEval.ok!==false)?'✓ In Range':'! Out of Range'}</span></div>
+          <div class="subsys-item"><span>Combustion Safety (COaf)</span><span class="${coafEval.ok!==false?'dot-ok':'dot-bad'}">${coafEval.ok!==false?'✓ In Range':'! Out of Range'}</span></div>
+          <div class="subsys-item"><span>Hydronic Fluid Distribution</span><span class="${wdtEval.ok!==false?'dot-ok':'dot-bad'}">${wdtEval.ok!==false?'✓ In Range':'! Out of Range'}</span></div>
+          <div class="subsys-item"><span>Combustion Efficiency</span><span class="${effEval.ok!==false?'dot-ok':'dot-bad'}">${effEval.ok!==false?'✓ In Range':'! Out of Range'}</span></div>
+        `;
+
+        specsHtml += `
+          <tr><th>Input Range (Min-Max)</th><td>${specs.lowSpec || '--'} - ${specs.highSpec || '--'} BTU/h</td><th>Max Water Temp Rise</th><td>${specs.maxRise || '--'} °F</td></tr>
+          <tr><th>Inlet / Manifold Spec</th><td>Inlet: ${specs.inletMin || ''}-${specs.inletMax || ''} inWC | Man: ${specs.manMin || ''}-${specs.manMax || ''} inWC</td><th>Pressure Switch Spec</th><td>&ge; ${specs.psSpec || '--'} inWC</td></tr>
+        `;
+
+        testsHtml += `
+          <tr><th>Hydronic Water &amp; Output</th><td>EWT: ${document.getElementById('wInTemp').value || '--'}°F &rarr; LWT: ${document.getElementById('wOutTemp').value || '--'}°F (<strong>ΔT: ${wdtStr || '--'}</strong>) | Flow: ${document.getElementById('wGPM').value || '--'} GPM | Pressure: ${document.getElementById('wPSI').value || '--'} PSI | Output: <strong>${document.getElementById('wDeliveredBtu').value || '--'}</strong></td></tr>
         `;
       }
-    } else {
+
       testsHtml += `
-        <tr><th>Superheat / Subcooling</th><td>SH: <strong>${document.getElementById('hpSH').value || ''}°F</strong> | SC: <strong>${document.getElementById('hpSC').value || ''}°F</strong></td></tr>
-        <tr><th>Temp Split / TESP</th><td>&Delta;T: <strong>${document.getElementById('hpDT').value}</strong> | TESP: <strong>${document.getElementById('hpTESP').value || ''} inWC</strong></td></tr>
-        <tr><th>Ambient / Electrical</th><td>Ambient: ${document.getElementById('hpAmb').value || ''}°F | ${document.getElementById('hpVAC').value || ''} VAC / ${document.getElementById('hpAmps').value || ''} A</td></tr>
+        <tr><th>Test 1 Clocking &amp; Input</th><td><span class="spec-ref">[Spec: ${specs.highSpec || '--'}]</span> ${document.getElementById('t1Sec').value || '--'}s (${document.getElementById('t1Revs').value} rev of ${document.getElementById('t1DialSize').value} m³) &rarr; <strong>${document.getElementById('t1CalcBtu').value || '--'}</strong> (${document.getElementById('t1CalcM3h').value || '--'})</td></tr>
+        <tr><th>Test 1 Gas Pressures</th><td>Inlet: <span class="spec-ref">[${specs.inletMin || ''}-${specs.inletMax || ''}]</span> <strong>${document.getElementById('t1Inlet').value || '--'}</strong> inWC | Manifold: <span class="spec-ref">[${specs.manMin || ''}-${specs.manMax || ''}]</span> <strong>${document.getElementById('t1Man').value || '--'}</strong> inWC | PS: <strong>${document.getElementById('t1PS').value || '--'}</strong> inWC</td></tr>
+        <tr><th>Test 1 Combustion Analysis</th><td>Amb CO: ${document.getElementById('t1AmbCO').value || '0'} ppm | O₂: ${document.getElementById('t1O2').value || '--'}% | CO: ${document.getElementById('t1CO').value || '--'} ppm | COaf: <strong>${document.getElementById('t1COaf').value || '--'} ppm</strong> | Stack: ${document.getElementById('t1Stack').value || '--'}°F | Eff: <strong>${document.getElementById('t1Eff').value || '--'}%</strong></td></tr>
+      `;
+
+      if (document.getElementById('card-test-2').style.display !== 'none') {
+        testsHtml += `
+          <tr><th>Test 2 Clocking &amp; Input</th><td><span class="spec-ref">[Spec: ${specs.lowSpec || '--'}]</span> ${document.getElementById('t2Sec').value || '--'}s &rarr; <strong>${document.getElementById('t2CalcBtu').value || '--'}</strong> (${document.getElementById('t2CalcM3h').value || '--'})</td></tr>
+          <tr><th>Test 2 Gas &amp; Combustion</th><td>Inlet: ${document.getElementById('t2Inlet').value || '--'} | Man: <strong>${document.getElementById('t2Man').value || '--'}</strong> inWC | O₂: ${document.getElementById('t2O2').value || '--'}% | CO: ${document.getElementById('t2CO').value || '--'} | COaf: <strong>${document.getElementById('t2COaf').value || '--'} ppm</strong> | Eff: <strong>${document.getElementById('t2Eff').value || '--'}%</strong></td></tr>
+        `;
+      }
+
+      testsHtml += `
+        <tr><th>Electrical &amp; Motors</th><td>Line: ${document.getElementById('gVAC').value || '--'} VAC | Control: ${document.getElementById('g24VAC').value || '--'} VAC | Inducer: <strong>${document.getElementById('gInducerAmps').value || '--'} A</strong> (FLA: ${specs.inducerFLA || '--'}) | Blower/Pump: <strong>${document.getElementById('gBlowerAmps').value || '--'} A</strong> (FLA: ${specs.blowerFLA || '--'})</td></tr>
+      `;
+
+    } else {
+      // Heat Pump / Cooling Report
+      const ratedSH = parseFloat(document.getElementById('specRatedSH').value);
+      const ratedSC = parseFloat(document.getElementById('specRatedSC').value);
+      const maxTESP = parseFloat(document.getElementById('specHpMaxTESP').value);
+      const ratedDT = parseFloat(document.getElementById('specHpDeltaT').value);
+
+      const shEval = evaluateRange(document.getElementById('hpSH').value, !isNaN(ratedSH) ? ratedSH - 3 : null, !isNaN(ratedSH) ? ratedSH + 3 : null, 'SH', '°F');
+      const scEval = evaluateRange(document.getElementById('hpSC').value, !isNaN(ratedSC) ? ratedSC - 3 : null, !isNaN(ratedSC) ? ratedSC + 3 : null, 'SC', '°F');
+      const dtStr = document.getElementById('hpDT').value;
+      const dtEval = evaluateRange(parseFloat(dtStr), !isNaN(ratedDT) ? ratedDT - 4 : null, !isNaN(ratedDT) ? ratedDT + 4 : null, 'Split', '°F');
+      const tespStr = document.getElementById('hpTESP').value;
+      const tespEval = evaluateRange(parseFloat(tespStr), null, maxTESP, 'TESP', 'inWC');
+
+      vitalsHtml += vitalCardHTML('Superheat', document.getElementById('hpSH').value ? `${document.getElementById('hpSH').value}°F` : '--', shEval, 'Low', `Target ${ratedSH || ''}`, 'High');
+      vitalsHtml += vitalCardHTML('Subcooling', document.getElementById('hpSC').value ? `${document.getElementById('hpSC').value}°F` : '--', scEval, 'Low', `Target ${ratedSC || ''}`, 'High');
+      vitalsHtml += vitalCardHTML('Temperature Split (ΔT)', dtStr || '--', dtEval, 'Low', `Target ${ratedDT || ''}`, 'High');
+      vitalsHtml += vitalCardHTML('Total External Static (TESP)', tespStr || '--', tespEval, 'Low', `Max ${maxTESP || ''}`, 'High');
+
+      subsysHtml = `
+        <div class="subsys-item"><span>Refrigerant Charge</span><span class="${(shEval.ok!==false && scEval.ok!==false)?'dot-ok':'dot-bad'}">${(shEval.ok!==false && scEval.ok!==false)?'✓ In Range':'! Out of Range'}</span></div>
+        <div class="subsys-item"><span>Air Distribution &amp; Static</span><span class="${tespEval.ok!==false?'dot-ok':'dot-bad'}">${tespEval.ok!==false?'✓ In Range':'! Out of Range'}</span></div>
+        <div class="subsys-item"><span>Thermal Transfer (ΔT)</span><span class="${dtEval.ok!==false?'dot-ok':'dot-bad'}">${dtEval.ok!==false?'✓ In Range':'! Out of Range'}</span></div>
+      `;
+
+      specsHtml += `
+        <tr><th>System / Refrigerant / Charge</th><td>${document.getElementById('hpType').value} / ${document.getElementById('specRefrigerant').value || ''} / ${document.getElementById('specFactoryCharge').value || ''} oz</td><th>Motor / VAC</th><td>${document.getElementById('specHpMotorType').value} / ${document.getElementById('specHpVAC').value || ''} VAC</td></tr>
+        <tr><th>Rated SH / SC</th><td>SH: ${ratedSH || '--'}°F | SC: ${ratedSC || '--'}°F</td><th>Max TESP / Split / Filter</th><td>${maxTESP || '--'} inWC / ${ratedDT || '--'}°F / ${document.getElementById('specHpFilterDim').value || ''}</td></tr>
+      `;
+
+      testsHtml += `
+        <tr><th>Refrigerant Circuit</th><td>Superheat: <strong>${document.getElementById('hpSH').value || '--'}°F</strong> | Subcooling: <strong>${document.getElementById('hpSC').value || '--'}°F</strong> | Outdoor Ambient: ${document.getElementById('hpAmb').value || '--'}°F</td></tr>
+        <tr><th>Airside &amp; Delivered Capacity</th><td>RADB: ${document.getElementById('hpRet').value || '--'}°F &rarr; SADB: ${document.getElementById('hpSup').value || '--'}°F (<strong>ΔT: ${dtStr || '--'}</strong>) | TESP: <strong>${tespStr || '--'}</strong> | Airflow: ${document.getElementById('hpSCFM').value || '--'} SCFM | Output: <strong>${document.getElementById('hpDeliveredBtu').value || '--'}</strong></td></tr>
+        <tr><th>Electrical &amp; Motors</th><td>Voltage: ${document.getElementById('hpVAC').value || '--'} VAC | Indoor Blower: <strong>${document.getElementById('hpBlowerAmps').value || '--'} A</strong> | Compressor/ODU: <strong>${document.getElementById('hpCompAmps').value || '--'} A</strong></td></tr>
       `;
     }
+
+    specsHtml += '</tbody></table>';
     testsHtml += '</tbody></table>';
+
+    document.getElementById('rep-vitals-grid').innerHTML = vitalsHtml;
+    document.getElementById('rep-subsys-grid').innerHTML = subsysHtml;
+    document.getElementById('rep-specs-block').innerHTML = specsHtml;
     document.getElementById('rep-tests-block').innerHTML = testsHtml;
 
     const latest = finalSnapshot || (originalSnapshot ? buildCurrentSnapshot() : null);
